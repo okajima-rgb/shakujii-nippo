@@ -1,0 +1,21 @@
+{
+  "name": "業務日報｜うなぎ乃助 石神井公園店",
+  "short_name": "日報",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3b2a1f",
+  "theme_color": "#3b2a1f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

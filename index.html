@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="日報">
+<meta name="theme-color" content="#3b2a1f">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>業務日報｜石神井公園店</title>
+<meta name="claude:search" content="飲食店の業務日報を入力するスマホ向けアプリ。昼・夜の営業ブロックごとに作成者、売上、勤務人数、シフト外勤務、自由記入を入力して送信し、履歴タブで日別に見返せる。茶色の見出しと大きなボタンのフォーム画面で、日報アプリ・営業報告フォームに近い。">
+<meta name="color-scheme" content="light">
+<style>
+  :root {
+    --brown: #3b2a1f;
+    --brown-2: #5a4232;
+    --accent: #c8551b;
+    --accent-soft: #fbe9df;
+    --bg: #f5f1ec;
+    --card: #ffffff;
+    --line: #e4ddd5;
+    --text: #231a14;
+    --sub: #7a6d63;
+    --ok: #2e7d4f;
+    --warn: #b3261e;
+    --warn-soft: #fdecea;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    font-size: 16px; line-height: 1.5; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  button { font: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+  input, textarea { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  header.top { position: sticky; top: 0; z-index: 10; background: var(--brown); color: #fff;
+    padding: calc(env(safe-area-inset-top) + 10px) 18px 12px; }
+  header.top .brand { font-size: 12px; opacity: .75; letter-spacing: .08em; }
+  header.top h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  .demo { background: #fff4c2; color: #6b5400; font-size: 13px; text-align: center; padding: 6px 12px; }
+
+  main { max-width: 560px; margin: 0 auto; padding: 14px 14px 0; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.04); }
+  .label { font-weight: 700; font-size: 15px; margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
+  .req { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; }
+  .hint { font-size: 13px; color: var(--sub); margin-bottom: 10px; }
+  .err { color: var(--warn); font-size: 13px; margin-top: 8px; font-weight: 600; }
+  .card.has-err { box-shadow: 0 0 0 2px var(--warn) inset; }
+
+  .row2 { display: flex; gap: 10px; }
+  .row2 > * { flex: 1; }
+
+  .seg { display: flex; background: #efe9e2; border-radius: 12px; padding: 4px; gap: 4px; }
+  .seg button { flex: 1; padding: 10px 0; border-radius: 9px; font-weight: 700; color: var(--sub); min-height: 44px; }
+  .seg button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .seg.big button { font-size: 17px; }
+
+  .date-btn { position: relative; display: flex; align-items: center; justify-content: space-between;
+    background: #efe9e2; border-radius: 12px; padding: 0 14px; min-height: 52px; font-weight: 700; font-size: 17px; }
+  .date-btn small { font-weight: 500; color: var(--sub); font-size: 13px; }
+  .date-btn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 9px 14px; border-radius: 999px; background: #efe9e2; font-weight: 600; min-height: 42px; }
+  .chip.on { background: var(--brown); color: #fff; }
+  .chip.add { background: transparent; border: 1.5px dashed #c9bdb1; color: var(--sub); }
+  .text { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; min-height: 48px; }
+  .text:focus { outline: none; border-color: var(--brown-2); }
+  textarea.text { min-height: 120px; resize: vertical; }
+
+  .yen { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; background: #fff; }
+  .yen:focus-within { border-color: var(--brown-2); }
+  .yen span { font-size: 22px; font-weight: 700; color: var(--sub); }
+  .yen input { flex: 1; border: none; outline: none; font-size: 26px; font-weight: 700; padding: 10px 8px; min-width: 0; background: transparent; }
+
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .stepper button { width: 52px; height: 52px; border-radius: 50%; background: #efe9e2; font-size: 26px; font-weight: 700; }
+  .stepper output { font-size: 28px; font-weight: 800; min-width: 70px; text-align: center; }
+  .stepper output small { font-size: 15px; font-weight: 600; }
+
+  .notice { background: var(--warn-soft); color: #7d1d17; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+  .extra { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px; display: grid; gap: 10px; }
+  .extra-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; color: var(--sub); }
+  .extra-head button { color: var(--warn); font-size: 14px; font-weight: 600; padding: 4px 6px; }
+  .mins { display: flex; align-items: center; gap: 8px; }
+  .mins input { width: 100px; text-align: right; }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; }
+  .quick button { padding: 6px 10px; border-radius: 8px; background: #efe9e2; font-size: 14px; font-weight: 600; }
+  .add-extra { margin-top: 12px; width: 100%; padding: 12px; border-radius: 12px; border: 1.5px dashed #c9bdb1; color: var(--brown-2); font-weight: 700; }
+
+  .submit { display: block; width: 100%; padding: 16px; border-radius: 14px; background: var(--accent); color: #fff;
+    font-size: 18px; font-weight: 800; margin: 6px 0 24px; min-height: 56px; }
+  .submit:disabled { opacity: .6; }
+
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; border-top: 1px solid var(--line);
+    display: flex; padding-bottom: env(safe-area-inset-bottom); }
+  nav.tabs button { flex: 1; padding: 10px 0 12px; font-size: 12px; font-weight: 700; color: var(--sub); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav.tabs button svg { width: 24px; height: 24px; }
+  nav.tabs button.on { color: var(--accent); }
+
+  /* 履歴 */
+  .hist-tools { display: flex; justify-content: space-between; align-items: center; margin: 2px 2px 10px; }
+  .hist-tools .muted { color: var(--sub); font-size: 13px; }
+  .btn-small { padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+  .day { background: var(--card); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+  .day-head { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; background: #faf7f3; border-bottom: 1px solid var(--line); }
+  .day-head .d { font-weight: 800; font-size: 17px; }
+  .day-head .d.sun { color: #b3261e; } .day-head .d.sat { color: #1f5fb3; }
+  .day-head .total { font-weight: 800; font-size: 17px; }
+  .day-head .total small { font-size: 12px; color: var(--sub); font-weight: 600; margin-right: 4px; }
+  .blk { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .blk:last-child { border-bottom: none; }
+  .blk-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tag { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: #efe9e2; }
+  .tag.lunch { background: #fff1d6; color: #8a5a00; } .tag.dinner { background: #e3e7f6; color: #2c3e7a; }
+  .blk-top .sales { font-weight: 800; font-size: 18px; }
+  .blk-top .meta { color: var(--sub); font-size: 13px; }
+  .blk .missing { color: var(--sub); font-size: 14px; }
+  .blk .ex { margin-top: 8px; font-size: 14px; background: #fff7f2; border-radius: 8px; padding: 8px 10px; }
+  .blk .ex b { font-size: 12px; color: var(--accent); display: block; margin-bottom: 2px; }
+  .blk .note { margin-top: 8px; font-size: 15px; white-space: pre-wrap; word-break: break-word; }
+  .blk .stamp { margin-top: 6px; font-size: 12px; color: var(--sub); }
+  .empty { text-align: center; color: var(--sub); padding: 40px 10px; }
+  .more { display: block; margin: 0 auto 20px; }
+  .foot-link { display: block; margin: 10px auto 30px; color: var(--sub); font-size: 13px; text-decoration: underline; }
+
+  /* ロック画面 */
+  .lock { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 24px;
+    background: var(--brown); color: #fff; text-align: center; }
+  .lock h2 { margin: 0 0 6px; font-size: 22px; }
+  .lock p { margin: 0 0 22px; opacity: .8; font-size: 14px; }
+  .lock input { width: 220px; text-align: center; font-size: 30px; letter-spacing: .4em; padding: 12px; border-radius: 14px; border: none; color: var(--text); }
+  .lock button { margin-top: 18px; width: 220px; padding: 14px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 800; font-size: 17px; }
+  .lock .err { color: #ffb4a8; }
+
+  /* 完了・モーダル */
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(35,26,20,.55); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: #fff; width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); }
+  .sheet h3 { margin: 0 0 8px; font-size: 19px; }
+  .sheet p { margin: 0 0 18px; color: var(--sub); white-space: pre-wrap; }
+  .sheet .actions { display: grid; gap: 10px; }
+  .sheet .primary { padding: 14px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 800; font-size: 17px; }
+  .sheet .secondary { padding: 14px; border-radius: 12px; background: #efe9e2; font-weight: 700; }
+  .done-mark { width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: #fff; display: flex; align-items: center; justify-content: center; margin: 4px auto 12px; }
+  .done-mark svg { width: 34px; height: 34px; }
+  .sum { background: #faf7f3; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
+  .sum div { display: flex; justify-content: space-between; padding: 2px 0; }
+  .sum span:first-child { color: var(--sub); }
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 8px; }
+  .spinner.dark { border-color: rgba(0,0,0,.15); border-top-color: var(--brown); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ロック画面 -->
+<section class="lock" id="lockView" hidden>
+  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  <h2>業務日報</h2>
+  <p>うなぎ乃助 石神井公園店<br>店舗の暗証番号を入力してください</p>
+  <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="暗証番号">
+  <div class="err" id="pinErr" hidden></div>
+  <button id="pinBtn" type="button">はじめる</button>
+</section>
+
+<!-- アプリ本体 -->
+<div id="appView" hidden>
+  <header class="top">
+    <div class="brand">うなぎ乃助 石神井公園店</div>
+    <h1 id="title">業務日報</h1>
+  </header>
+  <div class="demo" id="demoBar" hidden>デモモード：この端末の中だけに保存されます（本番の保存先は未接続）</div>
+
+  <!-- 入力 -->
+  <main id="formView">
+    <div class="card" id="c-when">
+      <div class="label">営業日とブロック</div>
+      <div class="hint">自動で入っています。違うときだけ変えてください</div>
+      <div class="row2">
+        <label class="date-btn">
+          <span id="dateText"></span><small>変更</small>
+          <input type="date" id="dateInput" aria-label="営業日">
+        </label>
+        <div class="seg big" id="blockSeg">
+          <button type="button" data-v="昼">昼</button>
+          <button type="button" data-v="夜">夜</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="c-author">
+      <div class="label">作成者 <span class="req">必須</span></div>
+      <div class="hint">自分の名前を選択。はじめての人は「＋ 名前を入力」から（次回から選べます）</div>
+      <div class="chips" id="authorChips"></div>
+      <input class="text" id="authorInput" placeholder="名前を入力（例：北嶋）" maxlength="30" style="margin-top:10px" hidden>
+      <div class="err" hidden></div>
+    </div>
+
+    <div class="card" id="c-sales">
+      <div class="label">売上 <span class="req">必須</span></div>
+      <div class="hint">昼は昼、夜は夜の売上を記入</div>
+      <div class="yen"><span>¥</span><input id="salesInput" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" aria-label="売上"></div>
+      <div class="err" hidden></div>
+    </div>
+
+    <div class="card" id="c-staff">
+      <div class="label">勤務人数</div>
+      <div class="hint">このブロックを何人で営業していたか</div>
+      <div class="stepper">
+        <button type="button" id="staffMinus" aria-label="減らす">−</button>
+        <output id="staffOut">2<small>人</small></output>
+        <button type="button" id="staffPlus" aria-label="増やす">＋</button>
+      </div>
+    </div>
+
+    <div class="card" id="c-extra">
+      <div class="label">シフト外勤務 <span class="req">必須</span></div>
+      <div class="hint">早入り・残業など、シフト以外の勤務があったか</div>
+      <div class="notice">記入のないものは、打刻訂正の際に打刻間違いと見なされることがあります。残業だけでなく、お願いした早入りも必ず記入してください。</div>
+      <div class="seg" id="extraSeg">
+        <button type="button" data-v="なし">なし</button>
+        <button type="button" data-v="あり">あり</button>
+      </div>
+      <div id="extraList"></div>
+      <button type="button" class="add-extra" id="addExtra" hidden>＋ もう1人追加</button>
+      <div class="err" hidden></div>
+    </div>
+
+    <div class="card" id="c-note">
+      <div class="label">勤務を通しての自由記入欄</div>
+      <div class="hint">お客様からの声、気づいたこと、誰かの研修をしたことなど、なんでも</div>
+      <textarea class="text" id="noteInput" maxlength="3000" placeholder="例：12時前から来店が集中。お客様から「美味しかった」の声が多かった"></textarea>
+    </div>
+
+    <button type="button" class="submit" id="submitBtn">送信する</button>
+  </main>
+
+  <!-- 履歴 -->
+  <main id="histView" hidden>
+    <div class="hist-tools">
+      <span class="muted" id="histInfo">直近14日</span>
+      <button type="button" class="btn-small" id="reloadBtn">更新</button>
+    </div>
+    <div id="histList"></div>
+    <button type="button" class="btn-small more" id="moreBtn" hidden>さらに前を見る</button>
+    <button type="button" class="foot-link" id="logoutBtn" hidden>この端末の暗証番号を入れ直す</button>
+  </main>
+
+  <nav class="tabs">
+    <button type="button" data-tab="form" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>入力
+    </button>
+    <button type="button" data-tab="hist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>履歴
+    </button>
+  </nav>
+</div>
+
+<!-- モーダル -->
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+/* ================= 設定 ================= */
+// 保存側（Google Apps Script）のURLは config.js に書きます。空のときはデモモード。
+const API_URL = String(window.NIPPO_API_URL || '').trim();
+const EMBED_KEY = String(window.NIPPO_KEY || '').trim();   // 入っていれば暗証番号の入力なしで使える
+
+/* ================= 共通 ================= */
+const $ = (id) => document.getElementById(id);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+const DOW = ['日', '月', '火', '水', '木', '金', '土'];
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseYmd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const mdDow = (s) => { const d = parseYmd(s); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + DOW[d.getDay()] + '）'; };
+const yen = (n) => '¥' + Number(n || 0).toLocaleString('ja-JP');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+/* ================= 通信 ================= */
+async function api(action, payload) {
+  const body = Object.assign({ action, pin: LS.get('nippo_pin', '') }, payload || {});
+  if (!API_URL) return demoApi(body);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body), signal: ctrl.signal, redirect: 'follow' });
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// デモ用の疑似保存（API_URL が空のとき）
+function demoApi(b) {
+  return new Promise((resolve) => setTimeout(() => {
+    if (b.pin !== '0000') return resolve({ ok: false, error: 'pin' });
+    const db = LS.get('nippo_demo', { reports: [], names: [] });
+    if (b.action === 'init') return resolve({ ok: true, names: db.names });
+    if (b.action === 'list') return resolve({ ok: true, names: db.names, reports: db.reports.slice().sort((a, c) => (c.date + (c.block === '夜' ? 1 : 0)).localeCompare(a.date + (a.block === '夜' ? 1 : 0))) });
+    if (b.action === 'submit') {
+      const r = b.report;
+      const i = db.reports.findIndex(x => x.date === r.date && x.block === r.block);
+      if (i >= 0 && !b.overwrite) return resolve({ ok: false, error: 'exists' });
+      const now = new Date();
+      const rec = Object.assign({}, r, { dow: DOW[parseYmd(r.date).getDay()], submittedAt: (now.getMonth() + 1) + '/' + now.getDate() + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()), edits: i >= 0 ? (db.reports[i].edits || 0) + 1 : 0 });
+      if (i >= 0) db.reports[i] = rec; else db.reports.push(rec);
+      [r.author].concat(r.extras.map(x => x.name)).reverse().forEach(n => { db.names = [n].concat(db.names.filter(x => x !== n)); });
+      LS.set('nippo_demo', db);
+      return resolve({ ok: true, overwritten: i >= 0 });
+    }
+    resolve({ ok: false, error: 'unknown_action' });
+  }, 350));
+}
+
+/* ================= 状態 ================= */
+let names = LS.get('nippo_names', []);
+let state = null;
+
+function defaults() {
+  const now = new Date();
+  const d = new Date(now);
+  if (now.getHours() < 5) d.setDate(d.getDate() - 1);          // 深夜0〜5時は前日扱い
+  const h = now.getHours();
+  return {
+    date: ymd(d),
+    block: (h >= 5 && h < 17) ? '昼' : '夜',
+    author: '', authorNew: false,
+    sales: '', staff: 2,
+    extraMode: '', extras: [],
+    note: '',
+    savedAt: Date.now(),
+  };
+}
+
+function loadDraft() {
+  const d = LS.get('nippo_draft', null);
+  if (d && Date.now() - (d.savedAt || 0) < 6 * 3600 * 1000) return d;   // 6時間以内の下書きは復元
+  return defaults();
+}
+function saveDraft() { state.savedAt = Date.now(); LS.set('nippo_draft', state); }
+
+/* ================= 入力画面 ================= */
+function renderForm() {
+  $('dateText').textContent = mdDow(state.date);
+  $('dateInput').value = state.date;
+  setSeg('blockSeg', state.block);
+  renderAuthors();
+  $('salesInput').value = state.sales ? Number(state.sales).toLocaleString('ja-JP') : '';
+  $('staffOut').firstChild.textContent = state.staff;
+  setSeg('extraSeg', state.extraMode);
+  renderExtras();
+  $('noteInput').value = state.note;
+  $('title').textContent = '業務日報　' + mdDow(state.date) + ' ' + state.block;
+}
+
+function setSeg(id, v) {
+  document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+}
+
+function renderAuthors() {
+  const box = $('authorChips');
+  box.textContent = '';
+  const list = names.slice();
+  if (state.author && !state.authorNew && !list.includes(state.author)) list.unshift(state.author);
+  list.forEach(n => {
+    const b = el('button', 'chip' + (!state.authorNew && state.author === n ? ' on' : ''), n);
+    b.type = 'button';
+    b.onclick = () => { state.author = n; state.authorNew = false; clearErr('c-author'); saveDraft(); renderAuthors(); };
+    box.appendChild(b);
+  });
+  const add = el('button', 'chip add' + (state.authorNew ? ' on' : ''), '＋ 名前を入力');
+  add.type = 'button';
+  add.onclick = () => { state.authorNew = true; state.author = ''; saveDraft(); renderAuthors(); setTimeout(() => $('authorInput').focus(), 50); };
+  box.appendChild(add);
+  const inp = $('authorInput');
+  inp.hidden = !state.authorNew;
+  if (state.authorNew && document.activeElement !== inp) inp.value = state.author;
+}
+
+function renderExtras() {
+  const box = $('extraList');
+  box.textContent = '';
+  const on = state.extraMode === 'あり';
+  $('addExtra').hidden = !on;
+  if (!on) return;
+  if (!state.extras.length) state.extras.push(newExtra());
+  // 名前の候補
+  let dl = $('nameList');
+  if (!dl) { dl = el('datalist'); dl.id = 'nameList'; document.body.appendChild(dl); }
+  dl.textContent = '';
+  names.forEach(n => { const o = el('option'); o.value = n; dl.appendChild(o); });
+
+  state.extras.forEach((x, i) => {
+    const wrap = el('div', 'extra');
+    const head = el('div', 'extra-head');
+    head.appendChild(el('span', null, (i + 1) + '人目'));
+    if (state.extras.length > 1) {
+      const del = el('button', null, '削除'); del.type = 'button';
+      del.onclick = () => { state.extras.splice(i, 1); saveDraft(); renderExtras(); };
+      head.appendChild(del);
+    }
+    wrap.appendChild(head);
+
+    const name = el('input', 'text'); name.placeholder = '名前'; name.maxLength = 30; name.value = x.name;
+    name.setAttribute('list', 'nameList'); name.autocomplete = 'off';
+    name.oninput = () => { x.name = name.value; saveDraft(); };
+    wrap.appendChild(name);
+
+    const seg = el('div', 'seg');
+    ['早入り', '残業'].forEach(t => {
+      const b = el('button', x.type === t ? 'on' : '', t); b.type = 'button';
+      b.onclick = () => { x.type = t; saveDraft(); seg.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); };
+      seg.appendChild(b);
+    });
+    wrap.appendChild(seg);
+
+    const mins = el('div', 'mins');
+    const m = el('input', 'text'); m.inputMode = 'numeric'; m.pattern = '[0-9]*'; m.placeholder = '0'; m.value = x.minutes || '';
+    m.oninput = () => { m.value = m.value.replace(/[^0-9]/g, '').slice(0, 4); x.minutes = m.value; saveDraft(); };
+    mins.appendChild(m); mins.appendChild(el('span', null, '分'));
+    const q = el('div', 'quick');
+    [15, 30, 60].forEach(v => { const b = el('button', null, v + '分'); b.type = 'button'; b.onclick = () => { m.value = v; x.minutes = String(v); saveDraft(); }; q.appendChild(b); });
+    mins.appendChild(q);
+    wrap.appendChild(mins);
+
+    const reason = el('input', 'text'); reason.placeholder = '理由（例：仕込みが間に合わず早入り）'; reason.maxLength = 200; reason.value = x.reason;
+    reason.oninput = () => { x.reason = reason.value; saveDraft(); };
+    wrap.appendChild(reason);
+    box.appendChild(wrap);
+  });
+}
+function newExtra() { return { name: '', type: '残業', minutes: '', reason: '' }; }
+
+function showErr(cardId, msg) {
+  const c = $(cardId); c.classList.add('has-err');
+  const e = c.querySelector('.err'); if (e) { e.textContent = msg; e.hidden = false; }
+}
+function clearErr(cardId) {
+  const c = $(cardId); c.classList.remove('has-err');
+  const e = c.querySelector('.err'); if (e) e.hidden = true;
+}
+
+function validate() {
+  ['c-author', 'c-sales', 'c-extra'].forEach(clearErr);
+  let first = null;
+  const fail = (id, msg) => { showErr(id, msg); if (!first) first = id; };
+  if (!state.author.trim()) fail('c-author', '作成者を選ぶか、名前を入力してください');
+  if (state.sales === '') fail('c-sales', '売上を入力してください');
+  if (!state.extraMode) fail('c-extra', '「なし」か「あり」を選んでください');
+  if (state.extraMode === 'あり') {
+    const bad = state.extras.some(x => !x.name.trim() || !x.reason.trim());
+    if (bad) fail('c-extra', '名前と理由を入れてください（いらない行は削除）');
+  }
+  if (first) $(first).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return !first;
+}
+
+function buildReport() {
+  return {
+    date: state.date, block: state.block,
+    author: state.author.trim(),
+    sales: Number(state.sales || 0), staff: state.staff,
+    extras: state.extraMode === 'あり' ? state.extras.map(x => ({ name: x.name.trim(), type: x.type, minutes: Number(x.minutes || 0), reason: x.reason.trim() })) : [],
+    note: state.note.trim(),
+  };
+}
+
+async function submit(overwrite) {
+  if (!validate()) return;
+  const btn = $('submitBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>送信中…';
+  const report = buildReport();
+  try {
+    const res = await api('submit', { report, overwrite: !!overwrite });
+    if (res.ok) {
+      rememberNames([report.author].concat(report.extras.map(x => x.name)));
+      LS.del('nippo_draft');
+      showDone(report, res.overwritten);
+      state = defaults(); renderForm(); window.scrollTo(0, 0);
+    } else if (res.error === 'exists') {
+      modal({
+        title: mdDow(report.date) + ' ' + report.block + ' の日報は送信済みです',
+        text: '今の内容で上書きしますか？',
+        primary: ['上書きする', () => submit(true)],
+        secondary: ['やめる', null],
+      });
+    } else if (res.error === 'pin' || res.error === 'locked') {
+      lockOut(res.error === 'locked' ? 'しばらく時間をおいてから入力してください' : '暗証番号が変わりました。入れ直してください');
+    } else {
+      modal({ title: '送信できませんでした', text: (res.detail || res.error || '不明なエラー') + '\n入力内容は残っています。', secondary: ['閉じる', null] });
+    }
+  } catch (e) {
+    modal({ title: '送信できませんでした', text: '電波の状態を確認して、もう一度「送信する」を押してください。\n入力内容は残っています。', secondary: ['閉じる', null] });
+  } finally {
+    btn.disabled = false; btn.textContent = '送信する';
+  }
+}
+
+function rememberNames(list) {
+  list.filter(Boolean).slice().reverse().forEach(n => { names = [n].concat(names.filter(x => x !== n)); });
+  LS.set('nippo_names', names);
+}
+
+function showDone(r, overwritten) {
+  const s = $('sheet'); s.textContent = '';
+  const mark = el('div', 'done-mark');
+  mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  s.appendChild(mark);
+  const h = el('h3', null, overwritten ? '上書きしました' : '送信しました'); h.style.textAlign = 'center'; s.appendChild(h);
+  const p = el('p', null, 'お疲れさまでした！'); p.style.textAlign = 'center'; s.appendChild(p);
+  const sum = el('div', 'sum');
+  [['営業日', mdDow(r.date) + ' ' + r.block], ['作成者', r.author], ['売上', yen(r.sales)], ['勤務人数', r.staff + '人'],
+   ['シフト外勤務', r.extras.length ? r.extras.length + '件' : 'なし']].forEach(([k, v]) => {
+    const row = el('div'); row.appendChild(el('span', null, k)); row.appendChild(el('span', null, v)); sum.appendChild(row);
+  });
+  s.appendChild(sum);
+  const act = el('div', 'actions');
+  const ok = el('button', 'primary', 'OK'); ok.type = 'button'; ok.onclick = closeModal; act.appendChild(ok);
+  s.appendChild(act);
+  $('overlay').hidden = false;
+}
+
+function modal({ title, text, primary, secondary }) {
+  const s = $('sheet'); s.textContent = '';
+  s.appendChild(el('h3', null, title));
+  if (text) s.appendChild(el('p', null, text));
+  const act = el('div', 'actions');
+  if (primary) { const b = el('button', 'primary', primary[0]); b.type = 'button'; b.onclick = () => { closeModal(); primary[1] && primary[1](); }; act.appendChild(b); }
+  if (secondary) { const b = el('button', 'secondary', secondary[0]); b.type = 'button'; b.onclick = () => { closeModal(); secondary[1] && secondary[1](); }; act.appendChild(b); }
+  s.appendChild(act);
+  $('overlay').hidden = false;
+}
+function closeModal() { $('overlay').hidden = true; }
+
+/* ================= 履歴 ================= */
+let histDays = 14;
+async function loadHistory() {
+  const list = $('histList');
+  list.innerHTML = '<div class="empty"><span class="spinner dark"></span>読み込み中…</div>';
+  $('moreBtn').hidden = true;
+  try {
+    const res = await api('list', { days: histDays });
+    if (!res.ok) {
+      if (res.error === 'pin' || res.error === 'locked') return lockOut('暗証番号を入れ直してください');
+      list.innerHTML = ''; list.appendChild(el('div', 'empty', '読み込めませんでした（' + (res.error || '') + '）'));
+      return;
+    }
+    if (res.names) { names = res.names; LS.set('nippo_names', names); }
+    renderHistory(res.reports || []);
+  } catch (e) {
+    list.innerHTML = ''; list.appendChild(el('div', 'empty', '読み込めませんでした。電波を確認して「更新」を押してください'));
+  }
+}
+
+function renderHistory(reports) {
+  const list = $('histList'); list.textContent = '';
+  $('histInfo').textContent = '直近' + histDays + '日';
+  if (!reports.length) { list.appendChild(el('div', 'empty', 'まだ日報がありません')); return; }
+  const byDate = {};
+  reports.forEach(r => { (byDate[r.date] = byDate[r.date] || {})[r.block] = r; });
+  Object.keys(byDate).sort().reverse().forEach(date => {
+    const day = byDate[date];
+    const card = el('div', 'day');
+    const head = el('div', 'day-head');
+    const dw = parseYmd(date).getDay();
+    head.appendChild(el('span', 'd' + (dw === 0 ? ' sun' : dw === 6 ? ' sat' : ''), mdDow(date)));
+    const tot = el('span', 'total');
+    tot.appendChild(el('small', null, '日計'));
+    tot.appendChild(document.createTextNode(yen((day['昼'] ? day['昼'].sales : 0) + (day['夜'] ? day['夜'].sales : 0))));
+    head.appendChild(tot);
+    card.appendChild(head);
+    ['昼', '夜'].forEach(b => {
+      const r = day[b];
+      const blk = el('div', 'blk');
+      const top = el('div', 'blk-top');
+      top.appendChild(el('span', 'tag ' + (b === '昼' ? 'lunch' : 'dinner'), b));
+      if (!r) {
+        top.appendChild(el('span', 'missing', '未提出'));
+        blk.appendChild(top); card.appendChild(blk); return;
+      }
+      top.appendChild(el('span', 'sales', yen(r.sales)));
+      top.appendChild(el('span', 'meta', r.staff + '人・' + r.author));
+      blk.appendChild(top);
+      if (r.extras && r.extras.length) {
+        const ex = el('div', 'ex');
+        ex.appendChild(el('b', null, 'シフト外勤務'));
+        r.extras.forEach(x => ex.appendChild(el('div', null, x.name + '　' + x.type + (x.minutes ? ' ' + x.minutes + '分' : '') + (x.reason ? '　' + x.reason : ''))));
+        blk.appendChild(ex);
+      }
+      if (r.note) blk.appendChild(el('div', 'note', r.note));
+      if (r.submittedAt) blk.appendChild(el('div', 'stamp', r.submittedAt + ' 送信' + (r.edits ? '（上書き' + r.edits + '回）' : '')));
+      card.appendChild(blk);
+    });
+    list.appendChild(card);
+  });
+  $('moreBtn').hidden = histDays >= 120;
+}
+
+/* ================= 画面切り替え・ロック ================= */
+function showTab(t) {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('formView').hidden = t !== 'form';
+  $('histView').hidden = t !== 'hist';
+  $('title').textContent = t === 'form' ? '業務日報　' + mdDow(state.date) + ' ' + state.block : '日報の履歴';
+  window.scrollTo(0, 0);
+  if (t === 'hist') loadHistory();
+}
+
+function lockOut(msg) {
+  if (EMBED_KEY) {
+    modal({ title: '保存先につながりません', text: '接続の設定が古くなっている可能性があります。本部（岡嶋）に連絡してください。\n入力内容は残っています。', secondary: ['閉じる', null] });
+    return;
+  }
+  LS.del('nippo_pin');
+  $('appView').hidden = true; $('lockView').hidden = false;
+  const e = $('pinErr'); e.textContent = msg || ''; e.hidden = !msg;
+  $('pinInput').value = '';
+}
+
+async function unlock() {
+  const pin = $('pinInput').value.trim();
+  const e = $('pinErr');
+  if (!pin) { e.textContent = '暗証番号を入力してください'; e.hidden = false; return; }
+  const btn = $('pinBtn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>確認中…';
+  LS.set('nippo_pin', pin);
+  try {
+    const res = await api('init');
+    if (res.ok) {
+      names = res.names || []; LS.set('nippo_names', names);
+      openApp();
+    } else {
+      LS.del('nippo_pin');
+      e.textContent = res.error === 'locked' ? '間違いが続いたため一時停止中です。10分ほど待ってください' : '暗証番号が違います'; e.hidden = false;
+    }
+  } catch (err) {
+    LS.del('nippo_pin');
+    e.textContent = '接続できませんでした。電波を確認してください'; e.hidden = false;
+  } finally {
+    btn.disabled = false; btn.textContent = 'はじめる';
+  }
+}
+
+function openApp() {
+  $('lockView').hidden = true; $('appView').hidden = false;
+  $('demoBar').hidden = !!API_URL;
+  $('logoutBtn').hidden = !!EMBED_KEY;
+  renderForm();
+  showTab('form');
+  // 名前一覧を裏で更新
+  api('init').then(res => { if (res && res.ok) { names = res.names || []; LS.set('nippo_names', names); renderAuthors(); } }).catch(() => {});
+}
+
+/* ================= イベント ================= */
+$('pinBtn').onclick = unlock;
+$('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(); });
+$('dateInput').onchange = (e) => { if (e.target.value) { state.date = e.target.value; saveDraft(); renderForm(); } };
+document.querySelectorAll('#blockSeg button').forEach(b => b.onclick = () => { state.block = b.dataset.v; saveDraft(); renderForm(); });
+$('authorInput').oninput = (e) => { state.author = e.target.value; clearErr('c-author'); saveDraft(); };
+$('salesInput').oninput = (e) => {
+  const digits = e.target.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 9);
+  state.sales = digits;
+  e.target.value = digits ? Number(digits).toLocaleString('ja-JP') : '';
+  clearErr('c-sales'); saveDraft();
+};
+$('staffMinus').onclick = () => { state.staff = Math.max(1, state.staff - 1); $('staffOut').firstChild.textContent = state.staff; saveDraft(); };
+$('staffPlus').onclick = () => { state.staff = Math.min(20, state.staff + 1); $('staffOut').firstChild.textContent = state.staff; saveDraft(); };
+document.querySelectorAll('#extraSeg button').forEach(b => b.onclick = () => {
+  state.extraMode = b.dataset.v;
+  if (state.extraMode === 'なし') state.extras = [];
+  clearErr('c-extra'); saveDraft(); setSeg('extraSeg', state.extraMode); renderExtras();
+});
+$('addExtra').onclick = () => { state.extras.push(newExtra()); saveDraft(); renderExtras(); };
+$('noteInput').oninput = (e) => { state.note = e.target.value; saveDraft(); };
+$('submitBtn').onclick = () => submit(false);
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$('reloadBtn').onclick = loadHistory;
+$('moreBtn').onclick = () => { histDays = Math.min(120, histDays + 14); loadHistory(); };
+$('logoutBtn').onclick = () => lockOut('');
+$('overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay') closeModal(); });
+
+/* ================= 起動 ================= */
+state = loadDraft();
+if (EMBED_KEY) LS.set('nippo_pin', EMBED_KEY);
+if (LS.get('nippo_pin', '')) openApp(); else lockOut('');
+if (!API_URL) { const p = document.querySelector('.lock p'); p.innerHTML = 'うなぎ乃助 石神井公園店<br>（デモ：暗証番号は 0000）'; }
+</script>
+</body>
+</html>
